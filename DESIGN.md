@@ -1,6 +1,6 @@
 # BPL Events API: Design
 
-Status: working prototype on one computer. Not hosted. Last updated December 22, 2026.
+Status: working prototype on one computer, with a fixed demo on GitHub Pages. Last updated December 22, 2026.
 
 ## 1. Goal
 
@@ -235,7 +235,7 @@ Not built: hosting, scheduled syncs, daytime updates, calendar subscriptions and
 
 ### Now: a fixed demo
 
-`export_demo.py` writes a copy of the site as plain files to `docs/`, which GitHub Pages can serve. People who want current events run the full version themselves, following `README.md`. The demo is built and tested locally, but not published.
+`export_demo.py` writes a copy of the site as plain files to `docs/`, which GitHub Pages can serve. People who want current events run the full version themselves, following `README.md`. Published December 22, 2026 at https://plempert.github.io/brooklyn-library-groups/ from the `docs` folder of https://github.com/plempert/brooklyn-library-groups. To change it, run the export again and push.
 
 - **Never updates.** A banner on every page gives the date the events were saved, and "upcoming" means upcoming on that date. Otherwise the demo would empty out as dates passed.
 - **A few branches only:** Sheepshead Bay, Brighton Beach, Bay Ridge and Brooklyn Heights. Central can be added once its groups are reviewed.
@@ -306,7 +306,7 @@ Before building more:
 2. Use it personally for one or two groups.
 3. Ask a few regulars or a librarian whether they would subscribe, and contact BPL.
 4. Review the groupings at Sheepshead Bay, then Central, which is expected to be the hardest branch.
-5. Publish the demo to GitHub Pages.
+5. Tell BPL about the published demo.
 
 If people want it:
 
