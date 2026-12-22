@@ -37,6 +37,10 @@ Run step 2 again whenever you want new groups to appear. To get every branch, ru
 
 The library asks for 30 seconds between automated requests, which is why downloads are slow. Please don't shorten the gap.
 
+## Follow a group
+
+Press **Follow** on a group's page to keep it at the top of the home page. Follows are saved in your browser, so they don't carry over to other devices, and clearing your browser data removes them. If a group's next date is cancelled, its card says so.
+
 ## Make your own demo
 
 ```bash

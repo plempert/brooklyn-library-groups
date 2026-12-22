@@ -73,7 +73,7 @@ class Tests(unittest.TestCase):
                                         event("c02", "Chess Club", self.day(7))], "s1")
         g = next(iter(self.group("s1").values()))
         d = app.detail(g, "2099")
-        self.assertEqual((d["upcoming"], d["next"]), (1, self.day(7)))
+        self.assertEqual((d["upcoming"], d["next"], d["cancelled_next"]), (1, self.day(7), self.day(0)))
         self.assertEqual([x["cancelled"] for x in d["dates"]], [True, False])
         for e in g: e["cancelled"] = app.cancelled(e)
         feed = app.grouping.ics({"events": g, "core": "chess club", "rhythm": "weekly"}, "Kings")

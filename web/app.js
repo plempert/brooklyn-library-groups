@@ -18,11 +18,34 @@ const groupUrl = id => DEMO ? `./?group=${id}` : `/groups/${id}`;
 const api = path => get(DEMO ? `data/${path}.json` : `/api/${path}`);
 const openGroup = () => (DEMO ? new URLSearchParams(location.search).get("group") : location.pathname.match(/^\/groups\/([^/]+)$/)?.[1])?.match(/^[0-9a-f]+$/)?.[0];
 
+// Followed groups: { id: { name, branch } }, kept in this browser only.
+const KEY = "bpl-follows";
+const follows = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } };
+function follow(g, on) {
+  const all = follows();
+  if (on) all[g.id] = { name: g.name, branch: g.branch }; else delete all[g.id];
+  try { localStorage.setItem(KEY, JSON.stringify(all)); return true; } catch { return false; }
+}
+function followButton(g) {
+  const button = main.querySelector("#follow"), note = main.querySelector("#saved");
+  const draw = () => {
+    const on = !!follows()[g.id];
+    button.textContent = on ? "Following – Unfollow" : "Follow";
+    button.classList.toggle("on", on);
+    note.textContent = on ? "It's at the top of your home page, in this browser only." : "Keeps this group at the top of your home page, in this browser only.";
+  };
+  button.addEventListener("click", () => { if (follow(g, !follows()[g.id])) draw(); else note.textContent = "Your browser is blocking saved data, so this can't be followed."; });
+  draw();
+}
+// A followed group with nothing coming up isn't in the list, so use the name saved with it.
+const quiet = ([id, f]) => `<li><a class="card" href="${groupUrl(id)}" data-link><div class="pic"></div><h2>${esc(f.name)}</h2><p>${esc(f.branch)}</p><p class="muted">No dates going ahead right now</p></a></li>`;
+
 function card(s) {
   return `<li><a class="card" href="${groupUrl(s.id)}" data-link>${pic(s)}
     <h2>${esc(s.name)}</h2>
     <p class="when">${esc(s.schedule)}</p>
     <p>${s.virtual ? "Online, " : ""}${esc(s.branch)}</p>
+    ${s.cancelled_next ? `<p class="off">${day(s.cancelled_next)} is cancelled</p>` : ""}
     <p class="muted">Next: ${day(s.next)}, ${time(s.next)}${s.upcoming > 1 && s.recurring ? ` · ${s.upcoming} dates` : ""}</p></a></li>`;
 }
 
@@ -33,7 +56,9 @@ async function home(turn) {
   const p = new URLSearchParams(location.search);
   const ages = [...new Set(all.flatMap(s => s.ages))].sort();
   const options = (list, chosen) => list.map(([v, t]) => `<option value="${esc(v)}"${String(v) === chosen ? " selected" : ""}>${esc(t)}</option>`).join("");
-  main.innerHTML = `<h1>Find a group at your library</h1>
+  const mine = follows(), known = all.filter(s => mine[s.id]), rest = Object.entries(mine).filter(([id]) => !known.some(s => s.id === id));
+  main.innerHTML = `${known.length || rest.length ? `<h1>Your groups</h1><ul class="grid mine">${known.map(card).join("")}${rest.map(quiet).join("")}</ul><h2 class="find">Find more groups</h2>`
+    : "<h1>Find a group at your library</h1>"}
     <form class="filters" role="search">
       <label>Search <input type="search" name="q" value="${esc(p.get("q"))}" placeholder="Book club, chess, English"></label>
       <label>Branch <select name="branch"><option value="">All branches</option>${options(branches.map(b => [b.id, b.name]), p.get("branch"))}</select></label>
@@ -48,7 +73,9 @@ async function home(turn) {
   const draw = () => {
     const f = Object.fromEntries(new FormData(form));
     const words = f.q.toLowerCase().split(/\s+/).filter(Boolean);
-    const hits = all.filter(s => (once.checked || s.recurring) && (!f.branch || s.branch_id == f.branch)
+    // Followed groups are already at the top, so they only appear here in a search.
+    const filtered = words.length || f.branch || f.day || f.age;
+    const hits = all.filter(s => (filtered || !mine[s.id]) && (once.checked || s.recurring) && (!f.branch || s.branch_id == f.branch)
       && (!f.day || s.days.includes(+f.day)) && (!f.age || s.ages.includes(f.age))
       && words.every(w => [s.name, s.branch, ...s.tags].join(" ").toLowerCase().includes(w)));
     main.querySelector("#count").textContent = !all.length ? "No events downloaded yet. Run bpl_sync.py, then reload."
@@ -76,7 +103,8 @@ async function group(id, turn) {
   try { g = await api(`series/${id}`); }
   catch (e) {
     if (e.message !== "404") throw e;
-    if (turn === latest) main.innerHTML = `<h1>Group not found</h1><p>It may have ended. <a href="${HOME}" data-link>See all groups</a></p>`;
+    if (turn === latest) main.innerHTML = `<h1>Group not found</h1><p>It may have ended. <a href="${HOME}" data-link>See all groups</a></p>${follows()[id] ? `<button class="btn" id="follow"></button><p class="muted" id="saved"></p>` : ""}`;
+    if (turn === latest && follows()[id]) followButton({ id, ...follows()[id] });
     return;
   }
   if (turn !== latest) return;
@@ -103,7 +131,8 @@ function drawGroup(g, expanded, onExpand) {
   const places = [...new Map((g.dates.length ? g.dates : g.past).map(d => [d.place + d.address, d])).values()];
   main.innerHTML = `<a class="back" href="${HOME}" data-link>All groups</a>
     <div class="hero"><div><h1>${esc(g.name)}</h1><p><strong>${esc(g.schedule)}</strong></p>
-      <p>${g.virtual ? "Online, " : ""}${esc(g.branch)}</p>${g.ages.length ? `<p class="muted">${esc(g.ages.join(", "))}</p>` : ""}</div>${pic(g)}</div>
+      <p>${g.virtual ? "Online, " : ""}${esc(g.branch)}</p>${g.ages.length ? `<p class="muted">${esc(g.ages.join(", "))}</p>` : ""}
+      <p><button class="btn" id="follow"></button></p><p class="muted small" id="saved" role="status"></p></div>${pic(g)}</div>
     <div class="cols"><div><h2>${g.dates.length ? plural(g.upcoming, g.recurring ? "upcoming date" : "upcoming time") : "No upcoming dates"}</h2>
         <p class="muted" id="fresh" role="status"></p><ol class="dates" id="dates"></ol><button class="btn more" id="more" hidden>Show all dates</button>
         ${g.past.length ? `<details class="past"><summary>${plural(g.past.length, "recent past date")}</summary><ol class="dates">${g.past.map(d => dateRow(d, g)).join("")}</ol></details>` : ""}
@@ -111,6 +140,7 @@ function drawGroup(g, expanded, onExpand) {
       <aside class="side"><section><h2>Where</h2>${places.map(d => `<p><strong>${esc(d.place)}</strong></p>
           ${d.address ? `<p>${esc(d.address)}<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.address)}" target="_blank" rel="noopener">Open in Maps</a></p>` : ""}`).join("")}</section>
         ${g.dates.length && !DEMO ? `<section><h2>Keep the dates</h2><p class="muted">Adds every date listed here to your calendar.</p><a class="btn" href="/series/${g.id}.ics">Download calendar file</a></section>` : ""}</aside></div>`;
+  followButton(g);
   const list = main.querySelector("#dates"), more = main.querySelector("#more");
   const draw = n => { list.innerHTML = g.dates.slice(0, n).map(d => dateRow(d, g)).join(""); more.hidden = g.dates.length <= n; };
   more.addEventListener("click", () => { onExpand(); draw(Infinity); });

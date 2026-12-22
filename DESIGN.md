@@ -181,7 +181,13 @@ Feed rules:
 - Name series clearly, such as "English Conversation Group, Brighton Beach, Mondays 4:30 PM".
 - Offer "follow all conversation groups at this branch" as a shortcut that selects several separate series.
 
-Calendar apps refresh on their own schedule, and Google can take a day or so. Email or push alerts for changes and cancellations could come later. Accounts and a "My groups" page are not planned here.
+Calendar apps refresh on their own schedule, and Google can take a day or so. Email or push alerts for changes and cancellations could come later. Accounts are not planned here.
+
+### Following in the browser
+
+A Follow button on each group keeps it at the top of the home page, saved in `localStorage` with its name and branch. There is no account, and follows do not carry over to other devices. We first advised against this for a single regular event, then added it once the full sync brought in 893 groups. Following uses the permanent series ID, so it survives title and time changes, but a merged series would lose its follow until redirects exist.
+
+Cards also show a cancelled date that falls before the next one going ahead (`cancelled_next`). On December 22, 36 entries had one. The home page is still only as fresh as the last sync; opening a group checks BPL.
 
 ## 6. Results so far
 

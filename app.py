@@ -117,10 +117,12 @@ def union(events, field):
 def summary(events, today):
     ahead = [e for e in events if e["end"] >= today and not cancelled(e)]
     e = (ahead or events)[0]
+    # A cancelled date before the next one that is going ahead, so a card can say so.
+    off = next((x["start"] for x in events if x["end"] >= today and cancelled(x) and (not ahead or x["start"] < ahead[0]["start"])), None)
     return {"id": e["id"], "name": e["name"].rstrip(" :–-") or e["name"], "branch": e["branch"], "branch_id": e["branch_id"],
             "virtual": e["format"] == "virtual", "recurring": e["rhythm"] != "one-off so far",
             "schedule": schedule(e["rhythm"], ahead or events), "image": e["image"], "ages": union(ahead or events, "age"),
-            "tags": union(ahead or events, "tags"), "upcoming": len(ahead), "next": ahead[0]["start"] if ahead else None,
+            "tags": union(ahead or events, "tags"), "upcoming": len(ahead), "next": ahead[0]["start"] if ahead else None, "cancelled_next": off,
             "days": sorted({datetime.fromisoformat(x["start"]).weekday() for x in ahead})}
 
 def place(e):
