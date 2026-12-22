@@ -107,6 +107,20 @@ class Tests(unittest.TestCase):
         self.assertTrue((out / f"data/series/{listed[0]['id']}.json").exists())
         self.assertNotRegex((out / "index.html").read_text(), r'(href|src)="/')     # must work inside a subfolder
 
+    def test_one_day_with_two_times_is_not_called_one_date(self):
+        two = [{"start": "2099-01-05T16:00:00"}, {"start": "2099-01-05T18:00:00"}]
+        self.assertEqual([app.schedule("one-off so far", two), app.schedule("one-off so far", two[:1])],
+                         ["One day so far, 2 times", "One date so far"])
+
+    def test_demo_of_all_branches_lists_only_those_with_events(self):
+        bpl_sync.store_locations(self.db, [(9, "z", "Empty Library", None)])
+        bpl_sync.store_events(self.db, [event("u01", "Kids Create:", "2020-01-20T16:00:00")], "2020-01-10T09:00:00")
+        with self.db: self.db.execute("UPDATE locations SET synced_at='2020-01-10T09:00:00' WHERE tid=branch_tid")
+        out = Path(self.dir.name) / "all"
+        export_demo.export(self.db, "all", out)
+        self.assertEqual([b["name"] for b in json.loads((out / "data/branches.json").read_text())], ["Kings Library"])
+        self.assertEqual(json.loads((out / "data/series.json").read_text())[0]["name"], "Kids Create")
+
     def test_descriptions_are_sanitized(self):
         out = app.clean('<p onclick="x()">A<script>evil()</script><img src=x onerror=y> &lt;b&gt;</p><a href="javascript:z">l</a>')
         self.assertEqual(out, "<p>A &lt;b&gt;</p><a>l</a>")

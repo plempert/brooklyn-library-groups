@@ -211,7 +211,9 @@ A nightly pass catches the first row. Daytime updates would clearly help with on
 
 ### Other branches
 
-The first full sync was at 15 of 69 branches on December 22 at 11:31 AM. Groupings outside Sheepshead Bay, including Central's, have not been reviewed.
+The first full sync finished on December 22 at 2:15 PM: 69 branches and 11,453 events. Six branches had no events, so 63 have something coming up: 893 recurring groups and 222 one-time entries.
+
+Central's names and schedules were read through, and the 22 groups with the most different titles were spot-checked across branches. Book, film and craft groups with changing titles stayed together. Known flaws: three pairs of same-named groups are split with "Dates vary" (Leonard's Grab & Go Craft Kit, Marcy's Story Play, Central's Virtual Stop the Bleed), and broad titles such as Central's "Events for Youth & Families" gather unrelated events. The other groups have not been checked one by one.
 
 New Lots, Red Hook and Red Hook Interim did not match the address feed, so they have no street address.
 
@@ -238,7 +240,7 @@ Not built: hosting, scheduled syncs, daytime updates, calendar subscriptions and
 `export_demo.py` writes a copy of the site as plain files to `docs/`, which GitHub Pages can serve. People who want current events run the full version themselves, following `README.md`. Published December 22, 2026 at https://plempert.github.io/brooklyn-library-groups/ from the `docs` folder of https://github.com/plempert/brooklyn-library-groups. To change it, run the export again and push.
 
 - **Never updates.** A banner on every page gives the date the events were saved, and "upcoming" means upcoming on that date. Otherwise the demo would empty out as dates passed.
-- **A few branches only:** Sheepshead Bay, Brighton Beach, Bay Ridge and Brooklyn Heights. Central can be added once its groups are reviewed.
+- **Every branch with something coming up,** exported with `--branches all`. It is about 6.5 MB of files, but a visitor downloads only about 63 KB for the whole list, then one small file per group. The first version had four branches.
 - **No calendar downloads,** so nobody adds out-of-date events to a real calendar.
 - **Hidden from search engines** with a `noindex` tag.
 - **Same web files as the full site.** `web/app.js` switches to saved files when `window.DEMO` is set, and uses `?group=ID` addresses so links work from any folder.
@@ -302,10 +304,10 @@ Calendar feeds may be the simplest format to share between sources. Check Meetup
 
 Before building more:
 
-1. Let the first full sync finish.
+1. ~~Let the first full sync finish.~~ Done December 22.
 2. Use it personally for one or two groups.
 3. Ask a few regulars or a librarian whether they would subscribe, and contact BPL.
-4. Review the groupings at Sheepshead Bay, then Central, which is expected to be the hardest branch.
+4. Fix the split and overly broad groups listed in section 6.
 5. Tell BPL about the published demo.
 
 If people want it:

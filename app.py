@@ -94,7 +94,7 @@ def schedule(rhythm, events):
     return {"weekly": f"{WEEKDAYS[day]} at {at}",
             "every 2 weeks": f"Every other {WEEKDAYS[day][:-1]} at {at}",
             "daily": "Several days a week", "monthly": "About once a month",
-            "irregular": "Dates vary"}.get(rhythm, "One date so far")
+            "irregular": "Dates vary"}.get(rhythm, "One date so far" if len(events) == 1 else f"One day so far, {len(events)} times")
 
 def load(db, where="", args=()):
     rows = db.execute(f"""SELECT s.id, s.title AS name, s.format, s.rhythm, b.tid AS branch_id, b.name AS branch,
@@ -117,7 +117,7 @@ def union(events, field):
 def summary(events, today):
     ahead = [e for e in events if e["end"] >= today and not cancelled(e)]
     e = (ahead or events)[0]
-    return {"id": e["id"], "name": e["name"], "branch": e["branch"], "branch_id": e["branch_id"],
+    return {"id": e["id"], "name": e["name"].rstrip(" :–-") or e["name"], "branch": e["branch"], "branch_id": e["branch_id"],
             "virtual": e["format"] == "virtual", "recurring": e["rhythm"] != "one-off so far",
             "schedule": schedule(e["rhythm"], ahead or events), "image": e["image"], "ages": union(ahead or events, "age"),
             "tags": union(ahead or events, "tags"), "upcoming": len(ahead), "next": ahead[0]["start"] if ahead else None,

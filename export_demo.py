@@ -3,6 +3,7 @@
 
   python3 export_demo.py                             four example branches, into docs/
   python3 export_demo.py --branches 10130,10064      choose the branches
+  python3 export_demo.py --branches all              every branch
   python3 export_demo.py --code-url https://...      link the banner to the source code
 
 The demo never updates: "upcoming" means upcoming on the day the events were saved.
@@ -19,6 +20,8 @@ from bpl_sync import connect
 EXAMPLES = "10130,10056,10051,10057"          # Sheepshead Bay, Brighton Beach, Bay Ridge, Brooklyn Heights
 
 def export(db, branches, out, code_url=None):
+    if branches == "all":
+        branches = [r[0] for r in db.execute("SELECT tid FROM locations WHERE tid=branch_tid")]
     marks = ",".join("?" * len(branches))
     chosen = [dict(r) for r in db.execute(f"""SELECT tid AS id, name, synced_at FROM locations
         WHERE tid=branch_tid AND tid IN ({marks}) ORDER BY name""", branches)]
@@ -31,6 +34,8 @@ def export(db, branches, out, code_url=None):
     groups = [g for g in app.load(db, f"WHERE s.branch_tid IN ({marks})", branches).values()
               if app.summary(g, saved)["upcoming"]]
 
+    listed = {g[0]["branch_id"] for g in groups}     # leave branches with nothing coming up out of the filter
+
     out = Path(out)
     data = out / "data"
     if data.exists():
@@ -38,7 +43,7 @@ def export(db, branches, out, code_url=None):
     (data / "series").mkdir(parents=True)
     def write(name, value):
         (data / name).write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    write("branches.json", [{"id": b["id"], "name": b["name"]} for b in chosen])
+    write("branches.json", [{"id": b["id"], "name": b["name"]} for b in chosen if b["id"] in listed])
     write("series.json", sorted((app.summary(g, saved) for g in groups), key=lambda s: (s["next"], s["name"])))
     for g in groups:
         write(f"series/{g[0]['id']}.json", app.detail(g, saved))
@@ -62,9 +67,9 @@ def export(db, branches, out, code_url=None):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--branches", default=EXAMPLES, help="comma-separated branch IDs (see bpl_sync.py --list)")
+    p.add_argument("--branches", default=EXAMPLES, help="comma-separated branch IDs (see bpl_sync.py --list), or all")
     p.add_argument("--out", default=str(Path(__file__).with_name("docs")))
     p.add_argument("--code-url")
     a = p.parse_args()
-    n, day = export(connect(), [int(x) for x in a.branches.split(",")], a.out, a.code_url)
+    n, day = export(connect(), "all" if a.branches == "all" else [int(x) for x in a.branches.split(",")], a.out, a.code_url)
     print(f"{n} groups and one-time events, saved {day}, written to {a.out}")

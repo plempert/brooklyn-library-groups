@@ -23,7 +23,7 @@ function card(s) {
     <h2>${esc(s.name)}</h2>
     <p class="when">${esc(s.schedule)}</p>
     <p>${s.virtual ? "Online, " : ""}${esc(s.branch)}</p>
-    <p class="muted">Next: ${day(s.next)}, ${time(s.next)}${s.upcoming > 1 ? ` · ${s.upcoming} dates` : ""}</p></a></li>`;
+    <p class="muted">Next: ${day(s.next)}, ${time(s.next)}${s.upcoming > 1 && s.recurring ? ` · ${s.upcoming} dates` : ""}</p></a></li>`;
 }
 
 async function home(turn) {
@@ -104,7 +104,7 @@ function drawGroup(g, expanded, onExpand) {
   main.innerHTML = `<a class="back" href="${HOME}" data-link>All groups</a>
     <div class="hero"><div><h1>${esc(g.name)}</h1><p><strong>${esc(g.schedule)}</strong></p>
       <p>${g.virtual ? "Online, " : ""}${esc(g.branch)}</p>${g.ages.length ? `<p class="muted">${esc(g.ages.join(", "))}</p>` : ""}</div>${pic(g)}</div>
-    <div class="cols"><div><h2>${g.dates.length ? plural(g.upcoming, "upcoming date") : "No upcoming dates"}</h2>
+    <div class="cols"><div><h2>${g.dates.length ? plural(g.upcoming, g.recurring ? "upcoming date" : "upcoming time") : "No upcoming dates"}</h2>
         <p class="muted" id="fresh" role="status"></p><ol class="dates" id="dates"></ol><button class="btn more" id="more" hidden>Show all dates</button>
         ${g.past.length ? `<details class="past"><summary>${plural(g.past.length, "recent past date")}</summary><ol class="dates">${g.past.map(d => dateRow(d, g)).join("")}</ol></details>` : ""}
         ${g.about ? `<section class="about"><h2>About</h2>${g.about}</section>` : ""}</div>

@@ -6,7 +6,7 @@ This is an unofficial project and isn't connected to the library. Check the libr
 
 ## Demo and full version
 
-- **[The demo](https://plempert.github.io/brooklyn-library-groups/)** (the `docs` folder) shows a few branches with events saved on one day. It never updates.
+- **[The demo](https://plempert.github.io/brooklyn-library-groups/)** (the `docs` folder) shows every branch with events coming up, saved on one day. It never updates.
 - **The full version** runs on your computer. It downloads current events and checks the library again when you open a group.
 
 ## Run it yourself
@@ -42,6 +42,8 @@ The library asks for 30 seconds between automated requests, which is why downloa
 ```bash
 python3 export_demo.py --branches 10130,10056
 ```
+
+Use `--branches all` for every branch.
 
 This writes plain files to `docs`, which GitHub Pages can serve.
 
