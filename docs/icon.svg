@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Brooklyn Library Groups icon: an open book whose right page is a calendar,
+       with one repeating day marked, in the app's yellow and navy. -->
+  <rect width="512" height="512" fill="#ffd23f"/>
+  <path d="M256 156C216 126 158 118 96 126V372C158 364 216 372 256 402C296 372 354 364 416 372V126C354 118 296 126 256 156Z" fill="#ffffff" stroke="#14213a" stroke-width="22" stroke-linejoin="round"/>
+  <path d="M256 156V402" stroke="#14213a" stroke-width="22"/>
+  <path d="M136 192C162 190 190 194 214 204M136 246C162 244 190 248 214 258M136 300C162 298 190 302 214 312" fill="none" stroke="#14213a" stroke-width="16" stroke-linecap="round"/>
+  <g fill="#14213a">
+    <circle cx="308" cy="200" r="13"/><circle cx="376" cy="190" r="13"/>
+    <circle cx="308" cy="254" r="13"/><circle cx="376" cy="244" r="13"/>
+    <circle cx="308" cy="308" r="13"/><circle cx="376" cy="298" r="13"/>
+  </g>
+  <g fill="#1d4ed8">
+    <circle cx="342" cy="194" r="19"/><circle cx="342" cy="248" r="19"/><circle cx="342" cy="302" r="19"/>
+  </g>
+</svg>

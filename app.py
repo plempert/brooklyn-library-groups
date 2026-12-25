@@ -18,7 +18,9 @@ import bpl_series as grouping
 from bpl_sync import NY, Client, branch_tids, connect, event_query, mark_removed, parse, store_events
 
 WEB = Path(__file__).with_name("web")
-STATIC = {"/app.js": "text/javascript", "/style.css": "text/css"}
+STATIC = {"/app.js": "text/javascript", "/style.css": "text/css", "/icon.svg": "image/svg+xml",
+          "/icon-180.png": "image/png", "/icon-192.png": "image/png", "/icon-512.png": "image/png",
+          "/manifest.webmanifest": "application/manifest+json"}
 LOCK, LIVE = threading.Lock(), threading.Lock()
 WEEKDAYS = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"]
 

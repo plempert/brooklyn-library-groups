@@ -106,6 +106,8 @@ class Tests(unittest.TestCase):
         self.assertEqual((listed[0]["upcoming"], listed[0]["next"]), (3, "2020-01-13T16:00:00"))
         self.assertTrue((out / f"data/series/{listed[0]['id']}.json").exists())
         self.assertNotRegex((out / "index.html").read_text(), r'(href|src)="/')     # must work inside a subfolder
+        for name in ("icon-180.png", "manifest.webmanifest"):
+            self.assertTrue((out / name).exists())
 
     def test_one_day_with_two_times_is_not_called_one_date(self):
         two = [{"start": "2099-01-05T16:00:00"}, {"start": "2099-01-05T18:00:00"}]

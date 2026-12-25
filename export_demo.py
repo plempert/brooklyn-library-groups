@@ -52,7 +52,7 @@ def export(db, branches, out, code_url=None):
     link = f' <a href="{escape(code_url)}">Get the code</a> to run it with current events.' if code_url else ""
     page = (app.WEB / "index.html").read_text(encoding="utf-8")
     for old, new in [
-            ('href="/style.css"', 'href="style.css"'), ('src="/app.js"', 'src="app.js"'), ('href="/"', 'href="./"'),
+            *((f'="{path}"', f'="{path[1:]}"') for path in app.STATIC if f'="{path}"' in page), ('href="/"', 'href="./"'),
             ("<title>", '<meta name="robots" content="noindex">\n<title>'),
             ("<body>", f'<body>\n<p class="demo"><span><strong>Demo with events saved {day}.</strong> It doesn\'t update. '
                        f'See the <a href="https://www.bklynlibrary.org/calendar">library\'s site</a> for current dates.{link}</span></p>'),
@@ -60,8 +60,8 @@ def export(db, branches, out, code_url=None):
         assert page.count(old) == 1, old
         page = page.replace(old, new)
     (out / "index.html").write_text(page, encoding="utf-8")
-    for name in ("app.js", "style.css"):
-        shutil.copyfile(app.WEB / name, out / name)
+    for path in app.STATIC:
+        shutil.copyfile(app.WEB / path[1:], out / path[1:])
     (out / ".nojekyll").touch()               # tells GitHub Pages to serve the files as they are
     return len(groups), day
 
